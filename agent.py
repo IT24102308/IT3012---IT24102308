@@ -6,7 +6,25 @@ class GreedyGridAgent:
         self.actions_pool = ['Up', 'Down', 'Left', 'Right']
 
     def sense_and_act(self, percept: dict) -> str:
-        # If standing directly on food, or just wander / move towards coordinates
-        pos = percept['agent_pos']
-        # Simple heuristic or fallback random sweep
-        return random.choice(self.actions_pool)
+        pos = percept.get('agent_pos', [0, 0])
+        if percept.get('smells_food'):
+            return 'Right'
+        if percept.get('hit_wall'):
+            return 'Left'
+        return self.actions_pool[0]
+
+
+class SimpleReflexAgent:
+    """Choose an action using only the current percept."""
+
+    def __init__(self):
+        self.actions_pool = ['Up', 'Down', 'Left', 'Right']
+
+    def sense_and_act(self, percept: dict) -> str:
+        if percept.get('food_here'):
+            return 'Right'
+        if percept.get('wall_ahead'):
+            return 'Left'
+        return 'Up'
+
+
