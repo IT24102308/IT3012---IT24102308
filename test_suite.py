@@ -104,6 +104,65 @@ class TestPractical3_SearchAgent(unittest.TestCase):
         is_empty_or_none = (path is None) or (len(path) == 0)
         self.assertTrue(is_empty_or_none, "BFS should return None or [] when the goal is unreachable.")
 
+    def test_dfs_path(self):
+        """Test 5: DFS must find a valid path to reachable goal in a static maze."""
+        grid_size = (4, 4)
+        start_pos = (0, 0)
+        goal_pos = (3, 3)
+        walls = [(1, 0), (2, 0), (0, 2), (1, 2), (2, 2)]
+
+        try:
+            path = self.search_agent.dfs_search(start_pos, goal_pos, walls, grid_size)
+        except AttributeError:
+            self.fail("dfs_search method not implemented in SearchAgent.")
+
+        self.assertIsNotNone(path, "DFS returned None. No path found.")
+        self.assertIsInstance(path, list, "DFS should return a list of actions (strings).")
+        self.assertGreater(len(path), 0, "DFS should find a non-empty path.")
+
+        # Simulate path to verify it reaches the goal
+        cur = list(start_pos)
+        for act in path:
+            if act == 'Up': cur[1] += 1
+            elif act == 'Down': cur[1] -= 1
+            elif act == 'Left': cur[0] -= 1
+            elif act == 'Right': cur[0] += 1
+            self.assertNotIn(tuple(cur), set(walls), "DFS path hit a wall!")
+            self.assertTrue(0 <= cur[0] < grid_size[0] and 0 <= cur[1] < grid_size[1], "DFS path left grid boundaries!")
+        self.assertEqual(tuple(cur), goal_pos, "DFS path did not terminate at goal position.")
+
+    def test_ucs_shortest_path(self):
+        """Test 6: UCS must find the optimal (shortest) path in an unweighted static maze."""
+        grid_size = (4, 4)
+        start_pos = (0, 0)
+        goal_pos = (3, 3)
+        walls = [(1, 0), (2, 0), (0, 2), (1, 2), (2, 2)]
+
+        try:
+            path = self.search_agent.ucs_search(start_pos, goal_pos, walls, grid_size)
+        except AttributeError:
+            self.fail("ucs_search method not implemented in SearchAgent.")
+
+        self.assertIsNotNone(path, "UCS returned None. No path found.")
+        self.assertIsInstance(path, list, "UCS should return a list of actions (strings).")
+        self.assertEqual(len(path), 6, f"UCS did not find the optimal path. Expected 6 steps, got {len(path)}.")
+
+    def test_offline_planning_sense_and_act(self):
+        """Test 7: SearchAgent should plan offline and execute sequentially."""
+        agent = SearchAgent(active_algo='BFS')
+        percept = {
+            'agent_pos': [0, 0],
+            'all_food': [(0, 2)],
+            'walls': [],
+            'grid_size': (4, 4)
+        }
+        first_action = agent.sense_and_act(percept)
+        self.assertEqual(first_action, 'Up')
+        self.assertEqual(len(agent.plan), 1)
+        second_action = agent.sense_and_act(percept)
+        self.assertEqual(second_action, 'Up')
+        self.assertEqual(len(agent.plan), 0)
+
 
 if __name__ == '__main__':
     # Run the test suite

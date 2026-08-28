@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT3012 - Practical 03: Uninformed Search</title>
+    <style>
+        :root {
+            --navy: #000066;
+            --navy-light: #06146E;
+            --orange: #FF7300;
+            --sliit-blue: #000066;
+            --sliit-red: #990000;
+            --border-color: #cbd5e1;
+        }
+        @page {
+            size: A4;
+            margin: 14mm 15mm;
+        }
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+            font-size: 13.5px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        h2 {
+            background-color: var(--sliit-blue);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 5px;
+            margin-top: 22px;
+            margin-bottom: 12px;
+            font-size: 1.08rem;
+            page-break-after: avoid;
+        }
+        h3 {
+            color: var(--sliit-blue);
+            margin-top: 10px;
+            margin-bottom: 6px;
+            font-size: 0.98rem;
+        }
+        code {
+            background: #f1f5f9;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-size: 0.9em;
+            color: #0f172a;
+        }
+        .task-card, .walkthrough-card {
+            background: #fafafa;
+            border: 1px solid var(--border-color);
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-top: 12px;
+            page-break-inside: avoid;
+        }
+        .context-box {
+            background: #f1f5f9;
+            border-left: 4px solid var(--sliit-blue);
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            color: #334155;
+            margin: 12px 0;
+            border-radius: 0 5px 5px 0;
+            page-break-inside: avoid;
+        }
+        .sub-q-label {
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: #1e3a8a;
+            margin-top: 6px;
+            margin-bottom: 8px;
+        }
+        .answer-box {
+            background: #ffffff;
+            border: 1px solid #94a3b8;
+            border-radius: 5px;
+            padding: 12px 14px;
+            font-size: 0.88rem;
+            color: #0f172a;
+            line-height: 1.55;
+            margin-bottom: 6px;
+            white-space: pre-line;
+        }
+        ol.step-list {
+            padding-left: 18px;
+            font-size: 0.88rem;
+            color: #334155;
+            margin: 6px 0;
+        }
+        ol.step-list li {
+            margin-bottom: 4px;
+        }
+        ul {
+            margin: 4px 0;
+            padding-left: 20px;
+        }
+        .toolbar {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            padding: 8px 0;
+            text-align: right;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+        }
+        .btn {
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Letterhead styles */
+        .letterhead {
+            margin: 0 0 14px 0;
+            padding: 0;
+        }
+        .letterhead-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .brand-block {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .crest {
+            height: 68px;
+            width: auto;
+        }
+        .title-left .program-line {
+            color: var(--navy);
+            font-size: 0.92rem;
+        }
+        .title-left .module-line {
+            color: var(--navy);
+            font-weight: 800;
+            font-size: 1.15rem;
+            margin-top: 1px;
+        }
+        .title-left .year-line {
+            color: var(--navy);
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-top: 1px;
+        }
+        .right-block {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+        .fac-text {
+            color: var(--navy);
+            font-weight: 800;
+            font-size: 1rem;
+        }
+        .stripes {
+            display: flex;
+            justify-content: flex-end;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .stripes span {
+            display: inline-block;
+            width: 12px;
+            height: 16px;
+            background: var(--navy);
+            transform: skew(-18deg);
+        }
+        .stripes span:nth-child(2) {
+            background: var(--orange);
+        }
+        .labsheet-tag {
+            background: var(--navy);
+            color: #fff;
+            border-radius: 999px;
+            padding: 6px 20px;
+            text-align: center;
+            min-width: 130px;
+        }
+        .labsheet-tag .labsheet-num {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+        .letterhead-rule {
+            height: 3px;
+            background: var(--navy);
+            margin-top: 12px;
+            border-radius: 2px;
+        }
+        .footer-section {
+            margin-top: 20px;
+            border-top: 2px solid var(--navy);
+            padding-top: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--navy);
+            font-size: 0.9rem;
+            page-break-inside: avoid;
+        }
+
+        @media print {
+            .toolbar { display: none; }
+            body { background: #fff; padding: 0; }
+            .container { box-shadow: none; padding: 0; border-radius: 0; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="toolbar"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+
+    <header class="letterhead">
+        <div class="letterhead-top">
+            <div class="brand-block">
+                <img class="crest" src="data:image/png;base64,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" alt="SLIIT crest" />
+                <div class="title-left">
+                    <div class="program-line">BSc (Hons) in <b>Information Technology Specialized in AI</b></div>
+                    <div class="module-line">IT3012 : Intelligent Agents</div>
+                    <div class="year-line">Year 3 &middot; Semester 1 &middot; 2026 Semester 2</div>
+                </div>
+            </div>
+            <div class="right-block">
+                <div class="fac-block">
+                    <div class="fac-text">Faculty of Computing</div>
+                    <div class="stripes"><span></span><span></span><span></span></div>
+                </div>
+                <div class="labsheet-tag">
+                    <div class="labsheet-num">Practical 03</div>
+                </div>
+            </div>
+        </div>
+        <div class="letterhead-rule"></div>
+    </header>
+
+    <div class="context-box">
+        <strong>Objective & Lecture Mapping:</strong> In previous labs, we built a Simple Reflex Agent that moved randomly or reacted only to immediate adjacent cells. Today, we transition to a <strong>Goal-Based/Planning Agent</strong>. You will expose the environment's state space to the agent, allowing it to use <strong>Breadth-First Search (BFS)</strong>, <strong>Depth-First Search (DFS)</strong>, and <strong>Uniform-Cost Search (UCS)</strong> to simulate and find paths to the food before taking a physical action.
+    </div>
+
+    <h2>Part 1: Practical Implementation &mdash; Building the Search Agent</h2>
+
+    <div class="walkthrough-card">
+        <h3>Step 1.1: Exposing the World Model</h3>
+        <p>Classical search algorithms require an abstract model of the environment to simulate future states. Currently, your agent is "blind" to the overall map.</p>
+        <ol class="step-list">
+            <li>Created a new Branch called <code>Week_03</code> in the Forked Github Repository.</li>
+            <li>Opened <code>visual_grid_game.py</code> and located the <code>get_percept(self)</code> method.</li>
+            <li>Added three global state keys to the returned percept dictionary:
+                <ul>
+                    <li><code>'grid_size': (self.width, self.height)</code></li>
+                    <li><code>'walls': list(self.walls)</code></li>
+                    <li><code>'all_food': list(self.food_positions)</code></li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+
+    <div class="walkthrough-card">
+        <h3>Step 1.2: Implementing BFS, DFS, and UCS</h3>
+        <p>Implemented three distinct uninformed search strategies sharing identical node expansion while utilizing distinct frontier data structures:</p>
+        <ol class="step-list">
+            <li>Created <code>SearchAgent</code> in <code>agent.py</code> importing <code>deque</code> and <code>heapq</code>.</li>
+            <li><strong>BFS (<code>bfs_search</code>):</strong> Utilizes a FIFO queue (<code>deque.popleft()</code>) exploring the shallowest nodes first.</li>
+            <li><strong>DFS (<code>dfs_search</code>):</strong> Utilizes a LIFO stack (<code>list.pop()</code>) exploring the deepest nodes first.</li>
+            <li><strong>UCS (<code>ucs_search</code>):</strong> Utilizes a Priority Queue (<code>heapq.heappop()</code>) ordered by cumulative path cost g(n).</li>
+            <li>Maintained an explicit <code>reached</code>/<code>visited</code> set across all three search algorithms to prevent redundant state expansions and infinite cyclic loops.</li>
+        </ol>
+    </div>
+
+    <div class="walkthrough-card">
+        <h3>Step 1.3: Executing and Comparing Offline Plans</h3>
+        <p>Integrated offline planning into <code>sense_and_act(self, percept)</code>:</p>
+        <ol class="step-list">
+            <li>Initialized <code>self.plan = []</code> and <code>self.active_algo = 'BFS'</code>.</li>
+            <li>When <code>self.plan</code> is empty, identified the closest food pellet via Manhattan distance and generated an action plan using the active search algorithm.</li>
+            <li>Executed and returned sequential actions step-by-step using <code>return self.plan.pop(0)</code>.</li>
+        </ol>
+    </div>
+
+    <h2>Part 2: Theoretical Evaluation</h2>
+    <div class="context-box">Based on your implementation and Lecture 04, complete the following analytical questions.</div>
+
+    <div class="task-card">
+        <div class="sub-q-label">1. (Remember) You built your search logic based on the environment coordinates. What is the fundamental difference between the "State Space" and the "Search Tree"?</div>
+        <div class="answer-box"><strong>1. State Space:</strong>
+The State Space is the set of all possible abstract physical configurations/states of the world (in our grid, all valid (x, y) coordinates the agent can occupy, together with the valid transition edges between them). It is a finite, static graph where each distinct physical environment coordinate occurs <strong>exactly once</strong>.
+
+<strong>2. Search Tree:</strong>
+The Search Tree is an explicit tree structure constructed dynamically by a search algorithm during execution. Its root is the initial state, and its nodes represent partial paths from the initial state to candidate states. In a search tree, a single physical state from the state space can appear <strong>multiple times</strong> (as different tree nodes representing different paths to that same physical position).
+
+<strong>Key Distinction:</strong>
+While the state space for an N&times;M grid is strictly finite (at most N &times; M states), an unmanaged search tree can be infinitely large if cycles/loops are not handled with a reached/visited set.</div>
+    </div>
+
+    <div class="task-card">
+        <div class="sub-q-label">2. (Understand) In Step 1.2, you were instructed to use a `reached` set. In graph search theory, what specific problem does this set solve, and what would happen to your DFS agent without it?</div>
+        <div class="answer-box"><strong>1. Specific Problem Solved:</strong>
+The <code>reached</code> (or visited) set converts a <strong>Tree Search</strong> into a <strong>Graph Search</strong>. It tracks every state that has already been discovered/expanded to eliminate the <strong>loopy paths and redundant states problem</strong> (e.g., oscillating back and forth between adjacent cells (x, y) &harr; (x, y+1)).
+
+<strong>2. What would happen to DFS without it:</strong>
+Because 2D grid actions are reversible (moving 'Up' can immediately be reversed by moving 'Down'), an unconstrained Tree Search DFS will plunge down the very first deep branch infinitely. Without a <code>reached</code> set:
+&bull; The DFS agent gets trapped in an infinite cycle between two adjacent grid cells along its primary expansion branch.
+&bull; The search fails to terminate, consumes available stack memory/recursion limits, and never finds the goal food pellet.</div>
+    </div>
+
+    <div class="task-card">
+        <div class="sub-q-label">3. (Analyze) Compare the visual paths generated by BFS and DFS in your simulation. Why is BFS guaranteed to be optimal in this specific grid, whereas DFS produces winding, suboptimal routes?</div>
+        <div class="answer-box"><strong>1. Simulation Visual Comparison:</strong>
+&bull; <strong>BFS (Breadth-First Search):</strong> Explores shallowest nodes first level-by-level using a FIFO queue. The agent navigates directly toward the nearest food pellet along the shortest possible Manhattan path.
+&bull; <strong>DFS (Depth-First Search):</strong> Explores deepest nodes first using a LIFO stack. The agent generates erratic, highly circuitous, winding trajectories that hug grid boundaries and snakelike corridors before eventually reaching the food.
+
+<strong>2. Why BFS is Guaranteed Optimal:</strong>
+In this grid environment, every action ('Up', 'Down', 'Left', 'Right') has an identical <strong>uniform step cost</strong> (c = 1). BFS systematically expands nodes in order of non-decreasing path depth d. Because path cost is strictly proportional to depth (g(n) = d &times; 1), the first time BFS generates/expands the goal node, it is mathematically guaranteed to be the shallowest and therefore optimal shortest path.
+
+In contrast, DFS explores deep arbitrary branches to maximum depth without regard to path cost, returning the first path encountered regardless of length.</div>
+    </div>
+
+    <div class="task-card">
+        <div class="sub-q-label">4. (Evaluate) If we scaled `visual_grid_game.py` up to a massive 1000x1000 grid, BFS and UCS might crash before finding food. According to the time and space complexity formulas from the lecture, contrast the memory bottlenecks of BFS versus DFS.</div>
+        <div class="answer-box"><strong>Theoretical Complexity Comparison:</strong>
+Let b = effective branching factor (b &approx; 4 in 2D grid), d = depth of the shallowest/optimal solution, and m = maximum depth of the search space.
+
+<strong>1. BFS & UCS Memory Bottleneck (Exponential Space Complexity):</strong>
+&bull; <strong>BFS Space Complexity:</strong> O(b<sup>d</sup>)
+&bull; <strong>UCS Space Complexity:</strong> O(b<sup>1 + &lfloor;C*/&epsilon;&rfloor;</sup>) (simplifying to O(b<sup>d</sup>) with uniform step costs).
+BFS and UCS must retain all generated frontier nodes across expanding concentric wavefronts in memory. On a massive 1000 &times; 1000 grid, if the food is at depth d = 30, storing up to 4<sup>30</sup> &approx; 10<sup>18</sup> nodes causes immediate memory exhaustion (RAM crash / MemoryError).
+
+<strong>2. DFS Memory Advantage (Linear Space Complexity):</strong>
+&bull; <strong>DFS Space Complexity:</strong> O(b &middot; m)
+DFS only maintains the single active path from the root to the current leaf node, along with unexplored siblings along that branch. Memory consumption grows <strong>linearly</strong> with depth m. Even on a 1000 &times; 1000 grid where m = 10<sup>6</sup>, DFS requires only megabytes of memory compared to the insurmountable petabytes/exabytes demanded by BFS.
+
+<strong>Conclusion:</strong> BFS/UCS are heavily <strong>memory-bottlenecked</strong> by exponential space O(b<sup>d</sup>), whereas DFS avoids memory exhaustion through linear space O(b &middot; m), albeit at the expense of path optimality.</div>
+    </div>
+
+    <div class="footer-section">
+        Finalize and Lock Lab 03 Documentation &mdash; IT3012: Intelligent Agents (Practical 03 Completed)
+    </div>
+</div>
+
+</body>
+</html>
