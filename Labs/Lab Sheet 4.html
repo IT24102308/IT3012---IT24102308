@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT3012 - Practical 04: Informed Search</title>
+    <style>
+        :root {
+            --navy: #000066;
+            --navy-light: #06146E;
+            --orange: #FF7300;
+            --sliit-blue: #000066;
+            --sliit-red: #990000;
+            --border-color: #cbd5e1;
+        }
+        @page {
+            size: A4;
+            margin: 14mm 15mm;
+        }
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+            font-size: 13.5px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        h2 {
+            background-color: var(--sliit-blue);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 5px;
+            margin-top: 22px;
+            margin-bottom: 12px;
+            font-size: 1.08rem;
+            page-break-after: avoid;
+        }
+        h3 {
+            color: var(--sliit-blue);
+            margin-top: 10px;
+            margin-bottom: 6px;
+            font-size: 0.98rem;
+        }
+        code {
+            background: #f1f5f9;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-size: 0.9em;
+            color: #0f172a;
+        }
+        .task-card, .walkthrough-card {
+            background: #fafafa;
+            border: 1px solid var(--border-color);
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-top: 12px;
+            page-break-inside: avoid;
+        }
+        .context-box {
+            background: #f1f5f9;
+            border-left: 4px solid var(--sliit-blue);
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            color: #334155;
+            margin: 12px 0;
+            border-radius: 0 5px 5px 0;
+            page-break-inside: avoid;
+        }
+        .sub-q-label {
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: #1e3a8a;
+            margin-top: 6px;
+            margin-bottom: 8px;
+        }
+        .answer-box {
+            background: #ffffff;
+            border: 1px solid #94a3b8;
+            border-radius: 5px;
+            padding: 12px 14px;
+            font-size: 0.88rem;
+            color: #0f172a;
+            line-height: 1.55;
+            margin-bottom: 6px;
+            white-space: pre-line;
+        }
+        ol.step-list {
+            padding-left: 18px;
+            font-size: 0.88rem;
+            color: #334155;
+            margin: 6px 0;
+        }
+        ol.step-list li {
+            margin-bottom: 4px;
+        }
+        ul {
+            margin: 4px 0;
+            padding-left: 20px;
+        }
+        .toolbar {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            padding: 8px 0;
+            text-align: right;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+        }
+        .btn {
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Letterhead styles */
+        .letterhead {
+            margin: 0 0 14px 0;
+            padding: 0;
+        }
+        .letterhead-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .brand-block {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .crest {
+            height: 68px;
+            width: auto;
+        }
+        .title-left .program-line {
+            color: var(--navy);
+            font-size: 0.92rem;
+        }
+        .title-left .module-line {
+            color: var(--navy);
+            font-weight: 800;
+            font-size: 1.15rem;
+            margin-top: 1px;
+        }
+        .title-left .year-line {
+            color: var(--navy);
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-top: 1px;
+        }
+        .right-block {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+        .fac-text {
+            color: var(--navy);
+            font-weight: 800;
+            font-size: 1rem;
+        }
+        .stripes {
+            display: flex;
+            justify-content: flex-end;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .stripes span {
+            display: inline-block;
+            width: 12px;
+            height: 16px;
+            background: var(--navy);
+            transform: skew(-18deg);
+        }
+        .stripes span:nth-child(2) {
+            background: var(--orange);
+        }
+        .labsheet-tag {
+            background: var(--navy);
+            color: #fff;
+            border-radius: 999px;
+            padding: 6px 20px;
+            text-align: center;
+            min-width: 130px;
+        }
+        .labsheet-tag .labsheet-num {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+        .letterhead-rule {
+            height: 3px;
+            background: var(--navy);
+            margin-top: 12px;
+            border-radius: 2px;
+        }
+        .footer-section {
+            margin-top: 20px;
+            border-top: 2px solid var(--navy);
+            padding-top: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--navy);
+            font-size: 0.9rem;
+            page-break-inside: avoid;
+        }
+
+        @media print {
+            .toolbar { display: none; }
+            body { background: #fff; padding: 0; }
+            .container { box-shadow: none; padding: 0; border-radius: 0; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="toolbar"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+
+    <header class="letterhead">
+        <div class="letterhead-top">
+            <div class="brand-block">
+                <img class="crest" src="data:image/png;base64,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" alt="SLIIT crest" />
+                <div class="title-left">
+                    <div class="program-line">BSc (Hons) in <b>Information Technology Specialized in AI</b></div>
+                    <div class="module-line">IT3012 : Intelligent Agents</div>
+                    <div class="year-line">Year 3 &middot; Semester 1 &middot; 2026 Semester 2</div>
+                </div>
+            </div>
+            <div class="right-block">
+                <div class="fac-block">
+                    <div class="fac-text">Faculty of Computing</div>
+                    <div class="stripes"><span></span><span></span><span></span></div>
+                </div>
+                <div class="labsheet-tag">
+                    <div class="labsheet-num">Practical 04</div>
+                </div>
+            </div>
+        </div>
+        <div class="letterhead-rule"></div>
+    </header>
+
+    <div class="context-box">
+        <strong>Objective & Lecture Mapping:</strong> In previous labs, you explored Uninformed Search strategies like BFS and UCS inside <code>agent.py</code>. Today, we transition to <strong>Informed Search</strong>. You will enhance your agent by implementing the <strong>A* Search algorithm</strong>, using <strong>Heuristics</strong> to drastically reduce the number of explored nodes in the <code>visual_grid_game.py</code> environment. You will start with basic heuristic functions and connect them to your search logic.
+    </div>
+
+    <h2>Part 1: Practical Implementation &mdash; Building the A* Agent</h2>
+
+    <div class="walkthrough-card">
+        <h3>Step 1.1: Implementing the Heuristic Functions</h3>
+        <p>Informed search algorithms require a heuristic function, h(n), which estimates the cheapest path from the current node to the goal. You will calculate distance metrics on a 2D grid.</p>
+        <ol class="step-list">
+            <li>Created a new Branch called <code>week-4</code> in your Forked Github Repo.</li>
+            <li>Opened <code>agent.py</code> and located the <code>SearchAgent</code> class.</li>
+            <li>Added method <code>manhattan_distance(self, pos, goal)</code> using formula: h(n) = |x<sub>1</sub> - x<sub>2</sub>| + |y<sub>1</sub> - y<sub>2</sub>|.</li>
+            <li>Added method <code>euclidean_distance(self, pos, goal)</code> using formula: h(n) = &radic;((x<sub>1</sub> - x<sub>2</sub>)<sup>2</sup> + (y<sub>1</sub> - y<sub>2</sub>)<sup>2</sup>).</li>
+            <li><strong>Testing Checkpoint Verified:</strong> For start (0, 0) and goal (3, 4), Manhattan returned 7 and Euclidean returned 5.0.</li>
+        </ol>
+    </div>
+
+    <div class="walkthrough-card">
+        <h3>Step 1.2: Implementing A* Search</h3>
+        <p>A* evaluates nodes by combining the path cost so far, g(n), and the estimated cost to the goal, h(n). The evaluation function is f(n) = g(n) + h(n).</p>
+        <ol class="step-list">
+            <li>Created method <code>astar_search(self, start_pos, goal_pos, walls, grid_size, heuristic_type='manhattan')</code>.</li>
+            <li>Initialized a priority queue using <code>heapq</code> and an empty set for <code>reached_states</code>.</li>
+            <li>Formatted queue tuples as <code>(f_cost, counter, g_cost, current_pos, path_taken)</code> with starting node g(start) = 0 and f(start) = g(start) + h(start).</li>
+            <li>Processed queue popping lowest f_cost; if <code>current_pos == goal_pos</code>, returned <code>path_taken</code>; otherwise added to <code>reached_states</code>.</li>
+            <li>Expanded valid adjacent cells (Up, Down, Left, Right) calculating g<sub>new</sub> = g<sub>current</sub> + 1, h<sub>new</sub> = heuristic, and f<sub>new</sub> = g<sub>new</sub> + h<sub>new</sub>.</li>
+        </ol>
+    </div>
+
+    <div class="walkthrough-card">
+        <h3>Step 1.3: Integrating A* into the Agent's Decision Loop</h3>
+        <p>Connected A* search algorithm to the agent's perception and action loop in <code>visual_grid_game.py</code>.</p>
+        <ol class="step-list">
+            <li>Added <code>elif self.active_algo in ['AStar', 'A*', 'astar']:</code> block to <code>sense_and_act(self, percept)</code>.</li>
+            <li>Identified closest food pellet from <code>percept['all_food']</code> via Manhattan distance.</li>
+            <li>Executed <code>astar_search</code>, stored the planned action path in <code>self.plan</code>, and returned sequential actions step-by-step.</li>
+        </ol>
+    </div>
+
+    <h2>Part 2: Theoretical Evaluation</h2>
+    <div class="context-box">Based on your implementation and Lecture 05, complete the following analytical questions.</div>
+
+    <div class="task-card">
+        <div class="sub-q-label">1. (Understand) What is the key difference between how Uniform-Cost Search (UCS) and A* Search prioritize which node to explore next?</div>
+        <div class="answer-box"><strong>1. Uniform-Cost Search (UCS):</strong>
+UCS prioritizes node exploration strictly based on <strong>backward path cost</strong> g(n), which is the exact cumulative cost incurred from the start node to the current node n. Because UCS has no forward knowledge of where the goal is located (h(n) = 0), it expands outward uniformly in all directions in expanding concentric circles/wavefronts.
+
+<strong>2. A* Search:</strong>
+A* Search prioritizes exploration using the total evaluation function:
+<strong>f(n) = g(n) + h(n)</strong>
+where g(n) is the exact cost from start to node n, and h(n) is a heuristic estimate of the remaining cost from node n to the goal.
+
+<strong>Key Distinction:</strong>
+While UCS explores blindly in all directions trying to minimize g(n), A* uses the heuristic h(n) as a forward guide to direct its search beam toward the goal, drastically pruning irrelevant nodes and exploring significantly fewer states.</div>
+    </div>
+
+    <div class="task-card">
+        <div class="sub-q-label">2. (Analyze) In Step 1.1, you used Manhattan Distance. Why is Manhattan Distance considered an "admissible" heuristic for this specific 4-way movement grid, and what would happen to your A* algorithm if the heuristic was NOT admissible?</div>
+        <div class="answer-box"><strong>1. Why Manhattan Distance is Admissible:</strong>
+A heuristic is <strong>admissible</strong> if it never overestimates the true minimal cost to reach the goal, i.e., h(n) &le; h*(n) for all nodes n.
+In a 4-way grid (Up, Down, Left, Right) with uniform step cost c = 1 and no diagonal movement, Manhattan distance (|x<sub>1</sub> - x<sub>2</sub>| + |y<sub>1</sub> - y<sub>2</sub>|) represents the exact shortest path length in the relaxed problem where all walls/obstacles are removed. Adding walls to the grid can only increase the actual path length or leave it unchanged; it can never make it shorter than the obstacle-free Manhattan distance. Therefore, h(n) &le; h*(n) always holds, making it strictly admissible (and consistent).
+
+<strong>2. What happens if the Heuristic is NOT Admissible:</strong>
+If h(n) overestimates the actual cost (h(n) &gt; h*(n)), A* loses its theoretical guarantee of optimality. An optimal path might be falsely assigned an inflated f(n) value, causing A* to delay expanding it and instead terminate early on an inferior, suboptimal path that appears cheaper.</div>
+    </div>
+
+    <div class="task-card">
+        <div class="sub-q-label">3. (Evaluate) If we modified `visual_grid_game.py` to allow the agent to move diagonally (8-way movement), would Manhattan distance still be an admissible heuristic? Why or why not? Which metric should you switch to?</div>
+        <div class="answer-box"><strong>1. Is Manhattan Distance Still Admissible?</strong>
+<strong>No, Manhattan distance is no longer admissible for 8-way movement.</strong>
+With diagonal moves permitted, moving from (0, 0) to (1, 1) takes exactly 1 step (cost = 1). However, Manhattan distance computes |1 - 0| + |1 - 0| = 2. Because h(n) = 2 &gt; h*(n) = 1, Manhattan distance overestimates the true cost, violating admissibility (h(n) &le; h*(n)).
+
+<strong>2. Which Metric to Switch To:</strong>
+&bull; <strong>Chebyshev Distance (Diagonal / Maximum Metric):</strong> h(n) = max(|x<sub>1</sub> - x<sub>2</sub>|, |y<sub>1</sub> - y<sub>2</sub>|). If diagonal moves have uniform cost c = 1, Chebyshev distance gives the exact relaxed distance and is strictly admissible.
+&bull; <strong>Octile Distance:</strong> h(n) = (&radic;2 - 1) &middot; min(&Delta;x, &Delta;y) + max(&Delta;x, &Delta;y), used when diagonal moves cost &radic;2 &approx; 1.414.
+&bull; <strong>Euclidean Distance:</strong> h(n) = &radic;((x<sub>1</sub> - x<sub>2</sub>)<sup>2</sup> + (y<sub>1</sub> - y<sub>2</sub>)<sup>2</sup>) is also strictly admissible for 8-way movement.</div>
+    </div>
+
+    <div class="task-card">
+        <div class="sub-q-label">4. (Create) When targeting multiple food items simultaneously, calculating the distance to just the single closest food item is a weak heuristic. Propose (in text) a stronger heuristic for navigating the grid to eat ALL remaining food efficiently.</div>
+        <div class="answer-box"><strong>Proposed Stronger Heuristic: Minimum Spanning Tree (MST) + Nearest Pellet Heuristic</strong>
+
+<strong>1. Mathematical Formulation:</strong>
+h(n) = Manhattan_Distance(n, closest_food) + Cost(MST(all remaining food pellets))
+
+<strong>2. How the Heuristic is Computed:</strong>
+&bull; Treat all remaining food pellets as vertices in a complete graph where edge weights are the pairwise Manhattan distances between food locations.
+&bull; Compute the Minimum Spanning Tree (MST) over this food graph using Prim's or Kruskal's algorithm.
+&bull; Add the Manhattan distance from the agent's current position n to the nearest food pellet.
+
+<strong>3. Why it is Stronger & Strictly Admissible:</strong>
+&bull; <strong>Global Knowledge:</strong> Unlike the simple nearest-food metric (which ignores all pellets beyond the first), the MST heuristic estimates the global path cost required to span all food locations across the entire grid.
+&bull; <strong>Admissibility Guaranteed:</strong> Any path that starts at the agent and visits all food pellets forms a Hamiltonian path over the food vertices. Since a Hamiltonian path is a valid spanning tree, the cost of the Minimum Spanning Tree is a mathematical lower bound on the shortest path visiting all food (Cost(MST) &le; Cost(TSP tour)).
+&bull; Therefore, h(n) &le; h*(n) is guaranteed, preserving <strong>A* optimality</strong> while dramatically pruning the search space.</div>
+    </div>
+
+    <div class="footer-section">
+        Finalize and Lock Lab 04 Documentation &mdash; IT3012: Intelligent Agents (Practical 04 Completed)
+    </div>
+</div>
+
+</body>
+</html>

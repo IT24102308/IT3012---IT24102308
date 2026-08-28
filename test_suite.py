@@ -147,6 +147,33 @@ class TestPractical3_SearchAgent(unittest.TestCase):
         self.assertIsInstance(path, list, "UCS should return a list of actions (strings).")
         self.assertEqual(len(path), 6, f"UCS did not find the optimal path. Expected 6 steps, got {len(path)}.")
 
+    def test_astar_shortest_path_manhattan(self):
+        """Test 8: A* Search with Manhattan heuristic must find the optimal (shortest) path."""
+        grid_size = (4, 4)
+        start_pos = (0, 0)
+        goal_pos = (3, 3)
+        walls = [(1, 0), (2, 0), (0, 2), (1, 2), (2, 2)]
+
+        try:
+            path = self.search_agent.astar_search(start_pos, goal_pos, walls, grid_size, heuristic_type='manhattan')
+        except AttributeError:
+            self.fail("astar_search method not implemented in SearchAgent.")
+
+        self.assertIsNotNone(path, "A* returned None. No path found.")
+        self.assertIsInstance(path, list, "A* should return a list of actions (strings).")
+        self.assertEqual(len(path), 6, f"A* did not find the optimal path. Expected 6 steps, got {len(path)}.")
+
+    def test_astar_shortest_path_euclidean(self):
+        """Test 9: A* Search with Euclidean heuristic must find the optimal (shortest) path."""
+        grid_size = (4, 4)
+        start_pos = (0, 0)
+        goal_pos = (3, 3)
+        walls = [(1, 0), (2, 0), (0, 2), (1, 2), (2, 2)]
+
+        path = self.search_agent.astar_search(start_pos, goal_pos, walls, grid_size, heuristic_type='euclidean')
+        self.assertIsNotNone(path, "A* (Euclidean) returned None. No path found.")
+        self.assertEqual(len(path), 6, f"A* (Euclidean) did not find optimal path. Expected 6 steps, got {len(path)}.")
+
     def test_offline_planning_sense_and_act(self):
         """Test 7: SearchAgent should plan offline and execute sequentially."""
         agent = SearchAgent(active_algo='BFS')
@@ -162,6 +189,20 @@ class TestPractical3_SearchAgent(unittest.TestCase):
         second_action = agent.sense_and_act(percept)
         self.assertEqual(second_action, 'Up')
         self.assertEqual(len(agent.plan), 0)
+
+    def test_astar_offline_planning(self):
+        """Test 11: SearchAgent with AStar should plan offline and execute."""
+        agent = SearchAgent(active_algo='AStar')
+        percept = {
+            'agent_pos': [0, 0],
+            'all_food': [(0, 2)],
+            'walls': [],
+            'grid_size': (4, 4)
+        }
+        first_action = agent.sense_and_act(percept)
+        self.assertEqual(first_action, 'Up')
+        second_action = agent.sense_and_act(percept)
+        self.assertEqual(second_action, 'Up')
 
 
 if __name__ == '__main__':
